@@ -199,6 +199,7 @@ function vGraficos(){const A=MES.map((_,i)=>mstats(cy,i)),v=s=>s[cmet],mx=Math.m
 /* Novo serviço */
 const parts=()=>db.itens.filter(i=>i.tipo=='peca'),labs=()=>db.itens.filter(i=>i.tipo=='mao_obra');
 const byCode=(a,b)=>(a.codigo||'').localeCompare(b.codigo||'',undefined,{numeric:true})||a.nome.localeCompare(b.nome);
+const byName=(a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'})||(a.codigo||'').localeCompare(b.codigo||'',undefined,{numeric:true});
 const nrm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function novoS(){cur=newCur();selP=null;nv=true;tab='ordens';render();scrollTo(0,0)}
 function cancelO(){cur=newCur();selP=null;nv=false;render()}
@@ -257,7 +258,7 @@ async function saveC(id){const n=$('#en').value.trim();if(!n)return alert('Infor
 async function delC(id){if(db.ordens.some(o=>o.cliente_id==id))return alert('Este cliente tem serviços no histórico e não pode ser excluído.');
  if(confirm('Excluir cliente?')){if(fail(await sb.from('clientes').delete().eq('id',id)))return;openC=null;await loadAll();render()}}
 /* Itens */
-function lstI(t){const s=iq.trim().toLowerCase(),A=db.itens.filter(i=>i.tipo==t&&(!s||((i.codigo||'')+' '+i.nome).toLowerCase().includes(s))).sort(byCode);
+function lstI(t){const s=iq.trim().toLowerCase(),A=db.itens.filter(i=>i.tipo==t&&(!s||((i.codigo||'')+' '+i.nome).toLowerCase().includes(s))).sort(byName);
  return A.map(i=>{const mg=i.tipo=='peca'&&i.custo>0&&i.preco>0?Math.round((i.preco-i.custo)/i.preco*100):null;
   return`<div class="row"><div style="min-width:0"><span class="tag">${esc(i.codigo||'—')}</span>${esc(i.nome)}<br><small>${i.tipo=='peca'?`Custo ${R(i.custo)} · Venda <b style="color:var(--tx)">${R(i.preco)}</b>${mg!=null?` · <span class="mg">margem ${mg}%</span>`:''}`:`Valor <b style="color:var(--tx)">${R(i.preco)}</b>`}</small></div><span style="white-space:nowrap"><button class="x" onclick="editI('${i.id}')">Editar</button><button class="x" onclick="delI('${i.id}')">✕</button></span></div>`}).join('')||'<p class="mu">Nenhum cadastrado.</p>'}
 function filtI(v){iq=v;$('#lp1').innerHTML=lstI('peca');$('#lp2').innerHTML=lstI('mao_obra')}
