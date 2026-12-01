@@ -275,7 +275,7 @@ async function addI(){const n=$('#in').value.trim();if(!n)return alert('Informe 
  let r=await go1();
  if(r.error&&'custo' in rec&&/custo/i.test(r.error.message)){delete rec.custo;r=await go1();if(!r.error)alert('O preço de custo não foi salvo porque falta a coluna "custo" no Supabase.\n\nNo SQL Editor do Supabase, rode:\nalter table itens add column custo numeric default 0;\n\nDepois cadastre o custo novamente.')}
  if(fail(r))return;
- const was=editId;editId=null;lastI={tipo:t,nome:n};await loadAll();render();if(!was){$('#ic').focus()}}
+ const was=editId;editId=null;lastI={tipo:t,nome:''};await loadAll();render();if(!was){$('#ic').focus()}}
 function editI(id){editId=id;render();scrollTo(0,0)}
 async function delI(id){if(confirm('Excluir item? Serviços antigos não mudam.')){if(fail(await sb.from('itens').delete().eq('id',id)))return;await loadAll();render()}}
 /* Config */
