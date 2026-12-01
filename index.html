@@ -101,7 +101,7 @@ button.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd)}
 .nt td{border-bottom:1px solid #000;border-left:2px solid #000;height:28px;padding:0 8px;font-size:15px;overflow:hidden;white-space:nowrap}
 .nt th:first-child,.nt td:first-child{border-left:0}
 .nt th.q,.nt td.q{width:74px;text-align:center;padding:0}.nt th.p,.nt td.p{width:132px}
-.nt td.p{text-align:right;padding-right:12px;font-weight:600}
+.nt td.p{text-align:center;padding:0;font-weight:600}
 .nt td div{display:flex;justify-content:space-between;gap:10px}
 .nt td.sm{border-top:2px solid #000;font-weight:800}
 .nt tr:last-child td{border-bottom:0}
@@ -114,7 +114,7 @@ button.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd)}
 </style></head><body>
 <header><img id="hl" src="logo.png" alt=""><b id="hn">Oficina</b><span class="r"><button onclick="go('config')" title="Configurações">⚙</button> <button onclick="logout()">Sair</button></span></header>
 <main id="main"></main><nav id="nav"></nav>
-<div id="modal"><div class="box"><div id="nw"><div id="nota" class="nota"></div></div><div class="actions noprint"><button class="pri" onclick="window.print()">Imprimir</button><button onclick="exp('pdf')">PDF</button><button onclick="exp('png')">PNG</button><button onclick="editO()">Editar</button><button class="danger" onclick="delO()">Excluir</button><button onclick="closeN()">Fechar</button></div></div></div>
+<div id="modal"><div class="box"><div class="actions noprint" style="justify-content:flex-end;position:sticky;top:0;z-index:2;margin:0 0 8px"><button onclick="closeN()">✕ Fechar</button></div><div id="nw"><div id="nota" class="nota"></div></div><div class="actions noprint"><button class="pri" onclick="window.print()">Imprimir</button><button onclick="exp('pdf')">PDF</button><button onclick="exp('png')">PNG</button><button onclick="editO()">Editar</button><button class="danger" onclick="delO()">Excluir</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -176,7 +176,7 @@ const row=o=>`<div class="row click" onclick="nota('${o.id}')"><div><b>#${o.num}
 function vResumo(){const L=db.ordens.filter(o=>o.data>=from&&o.data<=to),p=L.reduce((t,o)=>t+pT(o),0),m=L.reduce((t,o)=>t+mT(o),0),l=L.reduce((t,o)=>t+lT(o),0);
  const M=mstats(mo.y,mo.m),pv=mstats(mo.m?mo.y:mo.y-1,mo.m?mo.m-1:11),dl=pv.fat?(M.fat-pv.fat)/pv.fat*100:null,atual=mo.y*12+mo.m>=now0.getFullYear()*12+now0.getMonth();
  const dtxt=dl==null?(M.fat?'Sem dados do mês anterior para comparar':'Nenhum serviço neste mês'):`<span class="${dl>=0?'up':'dn'}">${dl>=0?'▲':'▼'} ${Math.abs(dl).toFixed(0)}%</span> em relação a ${MES[mo.m?mo.m-1:11].toLowerCase()} (${R(pv.fat)})`;
- return`<button class="pri" style="width:100%;padding:14px;margin-bottom:14px" onclick="novoS()">+ Novo serviço</button><div class="hero"><div class="hh"><button class="hb" onclick="moNav(-1)" aria-label="Mês anterior">‹</button><div><small>Visão geral do mês</small><b>${MES[mo.m]} de ${mo.y}</b></div><button class="hb" onclick="moNav(1)" ${atual?'disabled':''} aria-label="Próximo mês">›</button></div>
+ return`<div class="hero"><div class="hh"><button class="hb" onclick="moNav(-1)" aria-label="Mês anterior">‹</button><div><small>Visão geral do mês</small><b>${MES[mo.m]} de ${mo.y}</b></div><button class="hb" onclick="moNav(1)" ${atual?'disabled':''} aria-label="Próximo mês">›</button></div>
  <div class="hv">${R(M.fat)}</div><div class="hd">${dtxt}</div>
  <div class="hg"><div><b>${M.n}</b><span>serviços feitos</span></div><div><b>${M.cli}</b><span>clientes atendidos</span></div><div><b>${R(M.n?M.fat/M.n:0)}</b><span>média por serviço</span></div><div><b>${R(M.pec)}</b><span>em peças</span></div><div><b>${R(M.mao)}</b><span>em mão de obra</span></div><div><b>${R(M.luc)}</b><span>lucro estimado</span></div></div></div>
  <div class="card"><h3>Período</h3><div class="chips">${[['7 dias',7],['15 dias',15],['1 mês',30]].map(([l,n])=>`<button class="${per==n?'on':''}" onclick="quick(${n})">${l}</button>`).join('')}</div>
@@ -292,7 +292,7 @@ function nota(id){const o=db.ordens.find(x=>x.id==id),c=cli(o.cliente_id),h=C(),
  const mr=o.mao_obra.map(i=>`<tr><td class="q"></td><td>${esc(i.nome)}</td><td class="p">${N(i.preco)}</td></tr>`).join('')+bl(3-o.mao_obra.length)+(o.mao_obra.length?sm(N(oT(o))):blank)+bl(2);
  const ob=(h.obs||'').split(/\s{2,}/).filter(Boolean);
  $('#nota').innerHTML=`<div class="nb"><img src="${h.logo||'logo.png'}"><div class="t"><div class="nn">${esc(h.nome)}</div><div class="ns">${esc(h.sub)}</div><div class="np"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="#000" stroke-width="2" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path fill="#000" d="M8.6 8.4c.3 2.9 2.7 5.2 5.4 5.6l1.3-1.4-2-1-.8.8a4.6 4.6 0 0 1-1.9-1.9l.8-.8-1-2z"/></svg>${esc(h.fones)}</div>${ob.length?`<div class="ob">${ob.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<div class="nad">${esc(h.end)}</div></div></div>
- <div class="nc"><div class="nl1">${esc(h.cidade)}, <u>&nbsp;${+d}&nbsp;</u> de <u>&nbsp;&nbsp;${MES[m-1]}&nbsp;&nbsp;</u> de <u>&nbsp;${y}&nbsp;</u><span class="n2">Nº ${o.num}</span></div>
+ <div class="nc"><div class="nl1">${esc(h.cidade)}, <u>&nbsp;${+d}&nbsp;</u> de <u>&nbsp;&nbsp;${MES[m-1]}&nbsp;&nbsp;</u> de <u>&nbsp;${y}&nbsp;</u></div>
  <div class="f"><span>Cliente:</span><b class="v">${esc(c.nome)}</b></div>
  <div class="f"><span>End.:</span><b class="v">${esc(c.endereco)}</b><b class="v rf">${esc(o.ref)}</b></div>
  <div class="f"><span>Cidade:</span><b class="v">${esc(c.cidade)}</b><span>Estado:</span><b class="v s">${esc(c.estado)}</b><span>Fone:</span><b class="v">${esc(c.telefone)}</b></div></div>
