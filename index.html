@@ -265,7 +265,7 @@ function filtI(v){iq=v;$('#lp1').innerHTML=lstI('peca');$('#lp2').innerHTML=lstI
 function tipoI(v){$('#kw').style.display=v=='peca'?'':'none';$('#lpr').textContent=v=='peca'?'Preço de venda':'Valor'}
 function vItens(){const e=editId?db.itens.find(x=>x.id==editId):null,t=e?e.tipo:lastI.tipo;
  return`<div class="card"><h3>${e?'Editar item':'Novo item'}</h3>${e?'<p class="sub">Serviços antigos não mudam, só os novos usam estes valores.</p>':''}<label>Tipo</label><select id="it" onchange="tipoI(this.value)"><option value="peca" ${t=='peca'?'selected':''}>Peça</option><option value="mao_obra" ${t=='mao_obra'?'selected':''}>Mão de obra</option></select>
- <div class="flex"><div style="flex:.8"><label>Número</label><input id="ic" inputmode="numeric" placeholder="099" value="${esc(e?e.codigo:'')}"></div><div style="flex:2"><label>Nome</label><input id="in" placeholder="Ex: Elemento, Reparo" value="${esc(e?e.nome:lastI.nome)}"></div></div>
+ <div class="flex"><div style="flex:2"><label>Nome</label><input id="in" placeholder="Ex: Elemento, Reparo" value="${esc(e?e.nome:lastI.nome)}"></div><div style="flex:.8"><label>Número</label><input id="ic" inputmode="numeric" placeholder="099" value="${esc(e?e.codigo:'')}"></div></div>
  <div class="flex"><div id="kw" style="${t=='peca'?'':'display:none'}"><label>Preço de custo</label><input id="ik" inputmode="decimal" placeholder="0,00" value="${e&&e.custo?e.custo:''}"></div><div><label id="lpr">${t=='peca'?'Preço de venda':'Valor'}</label><input id="ip" inputmode="decimal" placeholder="0,00" value="${e&&e.preco?e.preco:''}" onkeydown="if(event.key=='Enter')addI()"></div></div>
  <div class="gap flex"><button class="pri" onclick="addI()">${e?'Salvar alterações':'Cadastrar'}</button>${e?'<button class="ghost" onclick="editId=null;render()">Cancelar</button>':''}</div></div>
  <div class="card"><input placeholder="Buscar por número ou nome (ex: 099, reparo)" value="${esc(iq)}" oninput="filtI(this.value)"></div>
@@ -276,7 +276,7 @@ async function addI(){const n=$('#in').value.trim();if(!n)return alert('Informe 
  let r=await go1();
  if(r.error&&'custo' in rec&&/custo/i.test(r.error.message)){delete rec.custo;r=await go1();if(!r.error)alert('O preço de custo não foi salvo porque falta a coluna "custo" no Supabase.\n\nNo SQL Editor do Supabase, rode:\nalter table itens add column custo numeric default 0;\n\nDepois cadastre o custo novamente.')}
  if(fail(r))return;
- const was=editId;editId=null;lastI={tipo:t,nome:''};await loadAll();render();if(!was){$('#ic').focus()}}
+ const was=editId;editId=null;lastI={tipo:t,nome:''};await loadAll();render();if(!was){$('#in').focus()}}
 function editI(id){editId=id;render();scrollTo(0,0)}
 async function delI(id){if(confirm('Excluir item? Serviços antigos não mudam.')){if(fail(await sb.from('itens').delete().eq('id',id)))return;await loadAll();render()}}
 /* Config */
