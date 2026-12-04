@@ -161,7 +161,7 @@ async function loadAll(){const r=await Promise.all([sb.from('clientes').select('
  const e=r.find(x=>x.error);if(e)return alert('Erro ao carregar: '+e.error.message);
  db.clientes=r[0].data.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'}));db.itens=r[1].data.map(i=>({...i,preco:+i.preco||0,custo:+i.custo||0}));db.ordens=r[2].data.map(o=>({...o,pecas:o.pecas.map(p=>({...p,qtd:+p.qtd,preco:+p.preco})),mao_obra:o.mao_obra.map(m=>({...m,preco:+m.preco}))}));db.config=(r[3].data&&r[3].data.dados)||{};
  db.ordens.sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:((+a.num||0)-(+b.num||0))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
- db.ordens.forEach((o,i)=>o.num=i+1);db.ordens.reverse()}
+ db.ordens.forEach((o,i)=>o.num=i+1)}
 function live(){if(liveOn)return;liveOn=true;let t;sb.channel('tudo').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(t);t=setTimeout(async()=>{await loadAll();const e=document.activeElement;if(!e||!/INPUT|TEXTAREA|SELECT/.test(e.tagName))render()},400)}).subscribe()}
 async function boot(){if(!sb){document.body.classList.add('out');return $('#main').innerHTML='<div class="card"><h3>Falta configurar</h3><p>Preencha a URL e a chave do Supabase no arquivo <b>config.js</b>.</p></div>'}
  const{data}=await sb.auth.getSession();if(!data.session)return loginView();
@@ -325,17 +325,19 @@ function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(
 let outF=null,genBusy=false;
 function closeS(){const e=$('#sh');e.classList.remove('show');e.innerHTML='';if(outF){URL.revokeObjectURL(outF.url);outF=null}}
 function shBox(h){const e=$('#sh');e.innerHTML='<div class="shb">'+h+'</div>';e.classList.add('show')}
-function showOut(b,n,type){if(outF)URL.revokeObjectURL(outF.url);
- const f=new File([b],n,{type}),url=URL.createObjectURL(b),img=type=='image/png';outF={f,url};
- shBox(`<h3>${esc(n)}</h3>${img?`<img class="shi" src="${url}" alt="${esc(n)}">`:''}<p class="sub">${img?'Toque em <b>Salvar / Compartilhar</b> e escolha “Salvar imagem” (ou “Salvar em Fotos”). Também dá para segurar o dedo sobre a imagem e escolher salvar.':'Toque em <b>Salvar / Compartilhar</b> para guardar ou enviar o PDF.'}</p><div class="flex"><button class="pri" onclick="shareOut()">Salvar / Compartilhar</button><button class="ghost" onclick="closeS()">Fechar</button></div>`)}
-async function shareOut(){if(!outF)return;const{f,url}=outF;
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name=='AbortError')return}
+function showOut(b,n,type,j){if(outF)URL.revokeObjectURL(outF.url);
+ const f=new File([b],n,{type}),url=URL.createObjectURL(b),img=type=='image/png';outF={f,url,j:j?new File([j],n.replace(/\.png$/,'.jpg'),{type:'image/jpeg'}):null};
+ shBox(`<h3>${esc(n)}</h3>${img?`<img class="shi" src="${url}" alt="${esc(n)}">`:''}<p class="sub">${img?'Toque em <b>Baixar</b> para salvar no celular ou em <b>Compartilhar</b> para enviar por WhatsApp e outros apps. Também dá para segurar o dedo sobre a imagem e escolher salvar.':'Toque em <b>Baixar</b> para salvar o PDF ou em <b>Compartilhar</b> para enviá-lo.'}</p><div class="flex"><button class="pri" onclick="shareOut()">Compartilhar</button><button onclick="saveOut()">Baixar</button><button class="ghost" onclick="closeS()">Fechar</button></div>`)}
+async function shareOut(){if(!outF)return;const f=outF.j||outF.f;
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name=='AbortError')return}
+ saveOut()}
+function saveOut(){if(!outF)return;const{f,url}=outF;
  if(f.type=='application/pdf'&&/iPad|iPhone|iPod/.test(navigator.userAgent)){window.open(url,'_blank');return}
  dl(f,f.name)}
 function exp(t){if(genBusy)return;genBusy=true;shBox('<h3>Gerando…</h3><p class="sub">Aguarde alguns segundos.</p>');
  const cl=$('#nota').cloneNode(true);cl.removeAttribute('id');cl.style.cssText='position:absolute;left:-10000px;top:0;transform:none;width:720px';document.body.appendChild(cl);
  html2canvas(cl,{scale:2,backgroundColor:'#fff',useCORS:true}).then(cv=>{cl.remove();const n='nota-'+sid.num;
-  if(t=='png')return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob')),'image/png')).then(b=>showOut(b,n+'.png','image/png'));
+  if(t=='png'){const tb=(ty,q)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('blob')),ty,q));return Promise.all([tb('image/png'),tb('image/jpeg',.92)]).then(([b,j])=>showOut(b,n+'.png','image/png',j))}
   const pdf=new window.jspdf.jsPDF('p','mm','a4');let w=190,h=cv.height*w/cv.width;if(h>277){w=w*277/h;h=277}
   pdf.addImage(cv.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);showOut(pdf.output('blob'),n+'.pdf','application/pdf')})
  .catch(()=>{cl.remove();closeS();alert('Não foi possível gerar o arquivo.')}).finally(()=>{genBusy=false})}
